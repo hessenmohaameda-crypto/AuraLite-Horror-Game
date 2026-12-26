@@ -1047,6 +1047,39 @@ void Game::handleEvent(void* e) {
     } else if (ev->type == SDL_FINGERDOWN) {
         float fx = ev->tfinger.x * screenWidth, fy = ev->tfinger.y * screenHeight;
         long long id = ev->tfinger.fingerId;
+
+        // Touch support for menus and text screens
+        if (state == STATE_MENU) {
+            for (int i = 0; i < MENU_ITEM_COUNT; ++i) {
+                if (i == 0 && !SaveSystem::hasSaveGame()) continue;
+                float y = screenHeight * 0.5f + i * 50.0f;
+                if (fx < screenWidth * 0.08f + 500.0f && fy >= y - 7.0f && fy < y + 43.0f) {
+                    menuSelection = i;
+                    actionPressed = true;
+                }
+            }
+            return;
+        }
+        if (state == STATE_MENU_SETTINGS) {
+            for (int i = 0; i < SETTINGS_ITEM_COUNT; ++i) {
+                float y = screenHeight * 0.35f + i * 55.0f;
+                if (fx >= screenWidth * 0.08f + 650.0f || fy < y - 7.0f || fy >= y + 48.0f) continue;
+                settingsSelection = i;
+                int dir = fx > screenWidth * 0.08f + 250.0f ? 1 : -1;
+                if (i == 3) { actionPressed = true; continue; }
+                if (i == 0) settings.languageIndex = (settings.languageIndex + dir + 3) % 3;
+                else if (i == 1) settings.mouseSensitivity += dir * 0.001f;
+                else if (i == 2) settings.viewDistance += dir * 0.1f;
+                applySettings();
+                saveSettings();
+            }
+            return;
+        }
+        if (state == STATE_INTRO || state == STATE_GAME_OVER || state == STATE_ENDING) {
+            actionPressed = true;
+            return;
+        }
+
         // Flashlight button (top-right)
         if (fx > screenWidth-150 && fx < screenWidth-40 && fy > 95 && fy < 205)
             flashlightTogglePressed = true;
