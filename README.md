@@ -1,4 +1,4 @@
-# AuraLite — *AnxietyHorror*
+# AuraLite — *AnxietyHorror*. 
 
 > *Nine quiet days in the mist.*
 
